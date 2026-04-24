@@ -1,0 +1,51 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix qcore: <http://ontology.qci.global/qcore#> .
+
+# All qcore terms must have label and comment
+qcore:TermShape a sh:NodeShape ;
+  sh:target [ sh:nodeKind sh:IRI ;
+              sh:sparql """SELECT ?this WHERE { BIND(true AS ?_).
+                FILTER(STRSTARTS(STR(?this), STR(qcore:))) }""" ] ;
+  sh:property [ sh:path rdfs:label   ; sh:minCount 1 ] ;
+  sh:property [ sh:path rdfs:comment ; sh:minCount 1 ] .
+
+# All qcore object properties must declare domain and range
+qcore:ObjectPropertyShape a sh:NodeShape ;
+  sh:targetClass owl:ObjectProperty ;
+  sh:sparql [
+    sh:message "ObjectProperty in qcore namespace must have domain and range." ;
+    sh:select """
+      PREFIX qcore: <http://ontology.qci.global/qcore#>
+      PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+      SELECT ?this WHERE {
+        ?this a <http://www.w3.org/2002/07/owl#ObjectProperty> .
+        FILTER(STRSTARTS(STR(?this), STR(qcore:))) .
+        FILTER NOT EXISTS { ?this rdfs:domain ?d } .
+        FILTER NOT EXISTS { ?this rdfs:range  ?r } .
+      }"""
+  ] .
+
+# Guard: qcore IRIs should denote recognized RDF/OWL kinds
+qcore:KindGuard a sh:NodeShape ;
+  sh:target [ sh:nodeKind sh:IRI ;
+              sh:sparql """SELECT ?this WHERE { BIND(true AS ?_).
+                FILTER(STRSTARTS(STR(?this), STR(qcore:))) }""" ] ;
+  sh:sparql [
+    sh:message "qcore IRI should be a Class/Property/Individual." ;
+    sh:select """
+      SELECT ?this WHERE {
+        FILTER NOT EXISTS {
+          ?this a ?t .
+          FILTER(?t IN (
+            <http://www.w3.org/2002/07/owl#Class>,
+            <http://www.w3.org/2002/07/owl#ObjectProperty>,
+            <http://www.w3.org/2002/07/owl#DatatypeProperty>,
+            <http://www.w3.org/2002/07/owl#AnnotationProperty>,
+            <http://www.w3.org/2002/07/owl#NamedIndividual>
+          ))
+        }
+      }"""
+  ] .

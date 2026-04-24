@@ -1,0 +1,73 @@
+[tool.black]
+line-length = 120
+target-version = ["py311"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+# Ensure directory excludes apply even when tools pass explicit files
+force-exclude = true
+exclude = [
+  ".git",
+  ".venv",
+  "__pycache__",
+  "build",
+  "dist",
+  "data",
+  "logs",
+]
+
+# Linter rules (modern table)
+[tool.ruff.lint]
+# Core rule sets
+select = [
+  "E",    # pycodestyle (errors)
+  "W",    # pycodestyle (warnings)
+  "F",    # pyflakes
+  "I",    # isort (import order)
+  "N",    # pep8-naming
+  "UP",   # pyupgrade
+  "B",    # bugbear
+  "A",    # flake8-builtins
+  "C90",  # mccabe complexity
+  "PERF", # perflint performance
+]
+ignore = [
+  "E203",  # whitespace before ':'
+  "W503",  # line break before binary operator
+]
+# Allow autofix-capable rules to be fixed by pre-commit (`ruff --fix`)
+fixable = ["ALL"]
+unfixable = []
+
+# Plugin-specific settings
+[tool.ruff.lint.isort]
+combine-as-imports = true
+force-single-line = false
+lines-between-types = 1
+lines-between-top-level-imports = 2
+
+[tool.ruff.lint.pep8-naming]
+ignore-names = ["__version__"]
+
+[tool.ruff.lint.mccabe]
+# Be explicit; default is 10. Adjust if you want tighter/looser complexity budgets.
+max-complexity = 10
+
+# Formatter settings (only used if you run `ruff format`, not in our hooks)
+[tool.ruff.format]
+quote-style = "double"
+preview = true
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+# Enable later if you want: strict = true
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"

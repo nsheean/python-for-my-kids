@@ -1,0 +1,10 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix eco: <http://ontology.qci.global/economy#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[] a sh:NodeShape ; sh:targetClass eco:Measure ;
+   sh:property [ sh:path eco:unit ; sh:minCount 1 ] ;
+   sh:property [ sh:path eco:grain ; sh:minCount 1 ; sh:datatype xsd:string ] ;
+   sh:property [ sh:path eco:groupMin ; sh:minInclusive 20 ; sh:datatype xsd:integer ] ;
+   sh:message "Economic measures must declare unit, grain, and a groupMin >= 20 for suppression." ;
+   sh:severity sh:Violation .

@@ -1,0 +1,244 @@
+BIMv3 Project Structure
+========================
+./
+  .code-workspace.json
+  .gitattributes
+  .gitignore
+  .pre-commit-config.yaml
+  .python-version
+  azure-pipelines.yml
+  BIMv3-order of execution.txt
+  CONTRIBUTING.md
+  docker-compose.yml
+  generate_readme_cli.py
+  LICENSE
+  Makefile
+  project_structure.txt
+  pyproject.toml
+  pyrightconfig.header.md
+  pyrightconfig.json
+  README.md
+  requirements-dev.lock
+  requirements-dev.txt
+  requirements.lock
+  requirements.txt
+  runtime.txt
+  SECURITY.md
+  temp-dev.lock
+  temp.lock
+  VERSION.txt
+.\.devcontainer/
+  devcontainer.json
+.\.git/
+  config
+  description
+  HEAD
+  index
+  packed-refs
+.\.git\hooks/
+  applypatch-msg.sample
+  commit-msg.sample
+  fsmonitor-watchman.sample
+  post-checkout
+  post-commit
+  post-merge
+  post-update.sample
+  pre-applypatch.sample
+  pre-commit
+  pre-commit.sample
+  pre-merge-commit.sample
+  pre-push
+  pre-push.sample
+  pre-rebase.sample
+  pre-receive.sample
+  prepare-commit-msg.sample
+  push-to-checkout.sample
+  sendemail-validate.sample
+  update.sample
+.\.git\info/
+  exclude
+.\.git\lfs\objects\1b\5c/
+  1b5c320cb64f9b3de7ad6b341d4d303ad516b5935041b43472298232a966c094
+.\.git\lfs\objects\58\01/
+  580141403d96aff0b504a89dfc47e1684a6a30fc0ad87ab7eba00ac648d46c9d
+.\.git\logs/
+  HEAD
+.\.git\logs\refs\heads\Features/
+  misc_updates_structure
+.\.git\logs\refs\remotes\origin/
+  HEAD
+.\.git\objects\pack/
+  pack-b8d67307b031a338e70dd417bca321a1c62f503a.idx
+  pack-b8d67307b031a338e70dd417bca321a1c62f503a.pack
+  pack-b8d67307b031a338e70dd417bca321a1c62f503a.rev
+.\.git\refs\heads\Features/
+  misc_updates_structure
+.\.git\refs\remotes\origin/
+  HEAD
+.\.github\workflows/
+  build.yml
+.\.vscode/
+  settings.json
+.\app/
+  index.html
+  package-lock.json
+  package.json
+  postcss.config.js
+  tailwind.config.js
+.\app\src/
+  App.jsx
+  index.css
+  index.js
+  routes.js
+.\app\src\components/
+  InputPreviewPanel.js
+  NavBar.js
+  SchemaValidator.js
+.\app\src\dashboard/
+  forecast_chart.js
+  model_performance_panel.js
+  reward_plot.js
+.\app\src\esri_sdk_ui/
+  map_view.js
+.\app\src\pages/
+  Dashboard.js
+  ModelInference.js
+  ModelPerformance.js
+  SensorUpload.js
+  TrainingConsole.js
+.\app\src\styles/
+  app.css
+.\app\src\upload_interface/
+  file_upload_form.js
+  input_preview_panel.js
+  schema_validator.js
+.\config/
+  bimv3_schema.json
+  env_config.py
+  state_vector_config.yaml
+  state_vector_input_schema.json
+  __init__.py
+.\data\BIMv3_DATA/
+  noaa_daily_weather_schema.md
+  panels_schema.md
+  sensors_schema.md
+.\data\BIMv3_DATA\Thesis_IoT_BIM_GIS_Schema(gdb placeholder)/
+  README_GDB_PLACEHOLDER.md
+.\data\Simulated_IoT_historical\DeepQ/
+  __init__.py
+.\data\UploadedCSVs/
+  NOAA.csv
+  panels.csv
+.\docker/
+  .dockerignore
+  Dockerfile
+.\docs/
+  BIMv3-Final_Release-v1.3.6.md
+  BIMv3-Final_Release-v1.3.6.swift
+  bimv3_pipeline_walkthrough_v1.3.6.md
+  bimv3_schema.md
+  bimv3_structure.yaml
+  conf.py
+  DEPLOYMENT_DevGuide.md
+  DEPLOYMENT_InfraOps.md
+  index.rst
+  Model_Training_and_Evaluation.md
+  modules.rst
+  RELEASE_NOTES_v1.0.x.md
+  RELEASE_NOTES_v1.1.x.md
+  RELEASE_NOTES_v1.2.x.md
+  RELEASE_NOTES_v1.3.x.md
+  script_registry.json
+  usage_instruction.md
+  Visualization_Guide.md
+  __init__.py
+.\scripts/
+  full_pipeline_runner.py
+  year_over_year_trend_learning.py
+  __init__.py
+.\scripts\api/
+  serve_model.py
+  __init__.py
+.\scripts\api\utils/
+  error_logger.py
+.\scripts\modeling/
+  __init__.py
+.\scripts\modeling\forecasting/
+  forecasting_module.py
+  inference.py
+  metrics.py
+  train_forecaster.py
+  __init__.py
+.\scripts\modeling\reinforcement_learning/
+  data_update_monitor.py
+  reward_anomaly_detector.py
+  rl_env.py
+  run_rl_inference.py
+  train_dqn.py
+  __init__.py
+.\scripts\modeling\utils/
+  data_loader.py
+  logger.py
+  state_vector_builder.py
+  __init__.py
+.\scripts\preprocessing/
+  eda_cleaning.py
+  schema_validator.py
+  state_vector_preprocessing.py
+  __init__.py
+.\scripts\security/
+  clean_sensitive_artifacts.py
+  __init__.py
+.\scripts\simulation/
+  live_simulate_sensor.py
+  simulate_sensors.py
+  simulation_config.yaml
+  __init__.py
+.\scripts\tools/
+  config_inspector.py
+  dashboard_frontend.html
+  dashboard_server.py
+  run_docker.sh
+  setup.sh
+  stream_tools.py
+  teardown.sh
+  __init__.py
+.\scripts\tools\diagnostics/
+  check_header_safety.py
+  fix_datetime_shadowing.py
+  simulate_diagnostic.py
+.\scripts\tools\visualizations/
+  confusion_matrix_overlay.js
+  confusion_matrix_overlay.py
+  forecast_and_inference_plotter.py
+  forecast_drift_tracker.js
+  forecast_drift_tracker.py
+  model_performance_plots.js
+  model_performance_plots.py
+  reward_distribution_plotter.js
+  reward_distribution_plotter.py
+  reward_trend_change_detector.js
+  reward_trend_change_detector.py
+  sensor_load_plotter.js
+  sensor_load_plotter.py
+  simulation_diagnostics_plotter.js
+  simulation_diagnostics_plotter.py
+  simulation_diagnostics_plotter_pre.py
+  training_diagnostics_plotter.js
+  training_diagnostics_plotter.py
+  __init__.py
+.\tests/
+  test_data_update_monitor.py
+  test_eda_cleaning.py
+  test_forecasting_module.py
+  test_inference_cli.py
+  test_metrics.py
+  test_rl_env.py
+  test_saved_forecast_model.py
+  test_serve_model.py
+  test_state_vector_builder.py
+  test_train_dqn.py
+  test_train_forecaster.py
+  test_train_pipeline_orchestrator.py
+  test_validate_input_schema.py
+  __init__.py

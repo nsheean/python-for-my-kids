@@ -1,0 +1,39 @@
+# ==============================================================================
+# BIMv3 – Development Dependencies (linting, typing, docs, tests, notebooks)
+# ==============================================================================
+
+# --- Linting, formatting, type-checking (matches .pre-commit-config.yaml) ---
+black==25.1.0
+ruff==0.12.4
+mypy==1.17.1
+pre-commit
+types-requests
+types-PyYAML
+
+# --- Documentation (Sphinx stack) ---
+sphinx
+sphinx-autodoc-typehints
+sphinx-rtd-theme
+# NOTE: Prefer built-in 'sphinx.ext.napoleon' over sphinxcontrib-napoleon.
+# If you rely on the contrib package explicitly, uncomment the next line:
+# sphinxcontrib-napoleon
+
+# --- Testing ---
+pytest
+pytest-cov
+pytest-html
+pytest-mock
+pytest-timeout
+pytest-xdist
+# Add pytest-flask only if you actually run Flask app tests:
+# pytest-flask
+
+# --- Notebooks / interactive analysis ---
+jupyterlab
+ipykernel
+ipython
+
+# --- Dev tooling / locking ---
+pip-tools==7.5.0
+pip==25.0.1
+setuptools>=68

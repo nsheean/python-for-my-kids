@@ -1,0 +1,114 @@
+---
+config:
+  theme: redux
+  look: classic
+  layout: elk
+---
+%% BIMv3_PLAN / developer_contributions.mmd
+flowchart TD
+
+%% ===== ACTORS / LAYERS =====
+subgraph LOCAL["Local Dev Environment"]
+  DEV_IDE["VS Code DevContainer"]
+  DEV_BRANCH["Feature Branch (git)"]
+  WORKTREE["Working Tree"]
+  MK["Make Targets"]
+  LINT["Lint & Type Check"]
+  UNIT["Unit / Property Tests"]
+  SEC["Security Scan"]
+  SCHEMA["JSON Schema Validate"]
+  SHACL["SHACL Validate"]
+  DIAG["Diagram Update (.mmd → .png)"]
+end
+
+subgraph REPO["Repository Controls"]
+  MAIN["Main Branch (protected)"]
+  PR["Pull Request"]
+  CHANGELOG["CHANGELOG.md Update"]
+  VERSION["VERSION.txt Bump"]
+  SIG["Signed Commit/Tag"]
+end
+
+subgraph CONTRACTS["Contracts (Authoritative)"]
+  ONT["Ontology TTL"]
+  SHP["SHACL Shapes"]
+  JS["JSON Schemas"]
+end
+
+subgraph CI["CI/CD Pipeline"]
+  CI_BUILD["Build Image"]
+  CI_TEST["Run Tests"]
+  CI_CONTRACT["Schema/SHACL Gate"]
+  CI_DRIFT["Schema Drift Check"]
+  CI_AUDIT["Audit Log Update"]
+  CI_IMG["Sign Image"]
+  CI_PUB["Push Artifact"]
+end
+
+subgraph STAGE["Staging"]
+  STC["Compose Stack (staging)"]
+  ST_OBS["Observability"]
+  ST_SLO["SLO Checks"]
+  ST_APPROVE["Ops Approval"]
+end
+
+subgraph PROD["Production"]
+  GW["Gateway"]
+  AZ["AuthZ"]
+  SE["Session"]
+  VR["Validator"]
+  EP["API Surface"]
+  OG["Ontology Gate"]
+  AG["Assurance"]
+  PG["PrintGate"]
+  AU["Audit Chain"]
+end
+
+%% ===== FLOW =====
+DEV_IDE --> DEV_BRANCH --> WORKTREE
+
+%% Local dev workflow
+WORKTREE --> MK
+MK --> LINT
+MK --> UNIT
+MK --> SEC
+WORKTREE --> SCHEMA
+WORKTREE --> SHACL
+WORKTREE --> DIAG
+
+%% Contract references (read)
+ONT -.-> WORKTREE
+SHP -.-> WORKTREE
+JS  --> SCHEMA
+SHP ==> SHACL
+
+%% Ready for PR
+LINT --> PR
+UNIT --> PR
+SEC --> PR
+SCHEMA --> PR
+SHACL ==> PR
+DIAG --> PR
+CHANGELOG --> PR
+VERSION --> PR
+SIG --> PR
+
+%% Repo to CI
+PR -->|merge checks| CI_BUILD
+CI_BUILD --> CI_TEST --> CI_CONTRACT --> CI_DRIFT --> CI_AUDIT --> CI_IMG --> CI_PUB
+
+%% Deploy to staging
+CI_PUB --> STC
+STC --> ST_OBS --> ST_SLO --> ST_APPROVE
+
+%% Promote to prod
+ST_APPROVE --> GW
+GW --> AZ --> SE --> VR --> EP --> OG --> AG --> PG --> AU
+
+%% Protect main
+PR -.protected merge rules.-> MAIN
+
+%% Legend (implicit by connectors):
+%%  - Dashed -.-> = Ontology reference
+%%  - Thick ==>  = SHACL gate
+%%  - Solid -->  = Normal dependency/action

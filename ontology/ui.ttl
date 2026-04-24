@@ -1,0 +1,23 @@
+@prefix ui:  <http://ontology.qci.global/ui#> .
+@prefix llg: <http://ontology.qci.global/llm/governance#> .
+@prefix llm: <http://ontology.qci.global/llm/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:<http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://ontology.qci.global/ontology/ui> a owl:Ontology ;
+  rdfs:label "BIMv3 UI" ;
+  owl:versionInfo "v0.1.0" .
+
+ui:Role a owl:Class .
+ui:VisualizationType a owl:Class .
+ui:LegendSegment a owl:Class .
+ui:DeliveryReceipt a owl:Class .
+
+ui:hasVisualizationType a owl:ObjectProperty ; rdfs:domain llm:Visualization ; rdfs:range ui:VisualizationType .
+ui:legendFor a owl:ObjectProperty ; rdfs:domain ui:LegendSegment ; rdfs:range llm:Visualization .
+ui:keyTTLSeconds a owl:DatatypeProperty ; rdfs:domain ui:LegendSegment ; rdfs:range xsd:integer .
+ui:codebookRef a owl:DatatypeProperty ; rdfs:domain ui:LegendSegment ; rdfs:range xsd:string .
+
+# Governance hook
+llg:roleScope rdfs:range ui:Role .

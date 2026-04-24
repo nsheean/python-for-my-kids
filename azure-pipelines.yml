@@ -1,0 +1,333 @@
+# =============================================================================
+# BIMv3 CI/CD — Branch Auto-Fix + PR Validation + Build/Push
+# =============================================================================
+
+name: $(Date:yyyyMMdd).$(Rev:r)
+
+trigger:
+  branches:
+    include: ['*']         # run on all branch pushes (autofix stage gated by reason)
+
+pr:
+  branches:
+    include: ['*']         # validate all PRs
+
+resources:
+  repositories:
+    - repository: self
+      type: git
+
+variables:
+  vmImageName: 'ubuntu-latest'
+  pythonVersion: '3.11'
+
+  # Docker/ACR
+  dockerRegistryServiceConnection: '1a0199bd-7064-4319-904b-44ea8aec18e6'
+  containerRegistry: 'bimv3registry-aea6ceb0h3h2fgex.azurecr.io'
+
+  # Image repositories (split: api/final vs ml)
+  imageRepository: 'bimv3-rl-agent'
+  imageRepositoryMl: 'bimv3-ml-worker'
+
+  # Dockerfile and tagging
+  dockerfilePath: '$(Build.SourcesDirectory)/docker/Dockerfile'
+  tag: '$(Build.BuildId)'
+
+  # Local tags (not pushed)
+  localImageTag:       '$(imageRepository):$(tag)'
+  localImageLatest:    '$(imageRepository):latest'
+  localImageTagTest:   '$(imageRepository):$(tag)-test'
+  localImageTagMl:     '$(imageRepositoryMl):$(tag)'
+  localImageLatestMl:  '$(imageRepositoryMl):latest'
+
+  # Remote tags (pushed to ACR)
+  remoteImageTag:      '$(containerRegistry)/$(imageRepository):$(tag)'
+  remoteImageLatest:   '$(containerRegistry)/$(imageRepository):latest'
+  remoteImageTagMl:    '$(containerRegistry)/$(imageRepositoryMl):$(tag)'
+  remoteImageLatestMl: '$(containerRegistry)/$(imageRepositoryMl):latest'
+
+stages:
+
+# -------------------------------------------------------------------
+# Stage 0: Branch Auto-Fix (runs on branch pushes, not on PRs)
+# -------------------------------------------------------------------
+- stage: AutoFixRepoMap
+  displayName: 'Auto-Fix Repo Map on Branch Push'
+  condition: ne(variables['Build.Reason'], 'PullRequest')
+  jobs:
+    - job: Autofix
+      displayName: 'Regenerate & push repo map CSV'
+      pool: { vmImage: $(vmImageName) }
+      steps:
+        - checkout: self
+          clean: true
+          persistCredentials: true
+
+        - task: UsePythonVersion@0
+          displayName: 'Use Python $(pythonVersion)'
+          inputs:
+            versionSpec: '$(pythonVersion)'
+
+        - script: python -m pip install --upgrade pip
+          displayName: 'Prep Python'
+
+        - script: |
+            set -e
+            python scripts/tools/update_repo_map.py --root .
+            git status --porcelain
+          displayName: 'Regenerate repo map CSV'
+
+        - script: |
+            set -e
+            CHANGES=$(git status --porcelain)
+            if [ -n "$CHANGES" ]; then
+              git config user.name  "BIMv3 Bot"
+              git config user.email "bot@bimv3.local"
+              git add -A
+              git commit -m "Auto-fix: sync BIMv3_Repo_Map__auto-classified_.csv [skip ci]"
+              BRANCH_NAME="$(Build.SourceBranchName)"
+              git push origin "HEAD:${BRANCH_NAME}"
+              echo "Pushed auto-fix to ${BRANCH_NAME}"
+            else
+              echo "No changes detected; nothing to commit."
+            fi
+          env:
+            SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          displayName: 'Commit & push changes if needed'
+
+# -------------------------------------------------------------------
+# Stage 1: Validation & Docs (PR gate + branch pushes)
+# -------------------------------------------------------------------
+- stage: Validate
+  displayName: 'PR Gate: Repo Map Check, SHACL Validate, Generate Docs'
+  dependsOn: AutoFixRepoMap
+  condition: succeeded()
+  jobs:
+    - job: OntologyAndDocs
+      displayName: 'Repo Map Check + SHACL + Structure Tree'
+      pool: { vmImage: $(vmImageName) }
+      steps:
+        - checkout: self
+          clean: true
+
+        - task: UsePythonVersion@0
+          displayName: 'Use Python $(pythonVersion)'
+          inputs:
+            versionSpec: '$(pythonVersion)'
+
+        # Set file presence flags for this job and as outputs for later stages
+        - bash: |
+            set -e
+            has_reqs_any=false
+            if [ -f requirements.txt ] || [ -f requirements-dev.txt ]; then has_reqs_any=true; fi
+            has_ont_report=false
+            if [ -f ontology/constraints/validation_report.txt ]; then has_ont_report=true; fi
+            has_requirements_ml=false
+            if [ -f requirements-ml.txt ]; then has_requirements_ml=true; fi
+
+            echo "##vso[task.setvariable variable=has_reqs_any]$has_reqs_any"
+            echo "##vso[task.setvariable variable=has_ont_report]$has_ont_report"
+            echo "##vso[task.setvariable variable=has_requirements_ml;isOutput=true]$has_requirements_ml"
+          displayName: 'Detect optional files'
+          name: setFlags
+
+        # Cache pip only if we have requirements
+        - task: Cache@2
+          displayName: 'Cache pip'
+          condition: and(succeeded(), eq(variables.has_reqs_any, 'true'))
+          inputs:
+            key: 'pip | "$(Agent.OS)" | requirements.txt | requirements-dev.txt'
+            restoreKeys: |
+              pip | "$(Agent.OS)"
+            path: $(Pipeline.Workspace)/.pip
+          env:
+            PIP_CACHE_DIR: $(Pipeline.Workspace)/.pip
+
+        - script: |
+            python -m pip install --upgrade pip
+            if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+            if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+            python -m pip install rdflib pyshacl pyyaml pre-commit
+          displayName: 'Install Python deps (incl. SHACL + pre-commit)'
+
+        - script: |
+            set -e
+            python scripts/tools/update_repo_map.py --root .
+            git diff --exit-code BIMv3_DIAGRAMS/BIMv3_Repo_Map__auto-classified_.csv || (
+              echo "Repo map CSV is stale. Run: python scripts/tools/update_repo_map.py --root ."
+              exit 1
+            )
+          displayName: 'Verify BIMv3 repo map CSV is current'
+
+        - script: |
+            python scripts/validate_qci.py --strict --report ontology/constraints/validation_report.txt
+          displayName: 'Validate QCI ontology (pySHACL)'
+
+        - script: |
+            python scripts/generate_structure_tree.py
+          displayName: 'Generate structure tree docs'
+
+        - task: PublishBuildArtifacts@1
+          displayName: 'Publish docs artifact'
+          inputs:
+            PathtoPublish: 'docs'
+            ArtifactName: 'docs'
+            publishLocation: 'Container'
+
+        - task: PublishBuildArtifacts@1
+          displayName: 'Publish ontology validation report'
+          condition: and(succeeded(), eq(variables.has_ont_report, 'true'))
+          inputs:
+            PathtoPublish: 'ontology/constraints/validation_report.txt'
+            ArtifactName: 'ontology-validation'
+            publishLocation: 'Container'
+
+      # Expose has_requirements_ml to later stages
+      outputs:
+        has_requirements_ml: $[ dependencies.Validate.jobs['OntologyAndDocs'].outputs['setFlags.has_requirements_ml'] ]
+
+# -------------------------------------------------------------------
+# Stage 2: Build test image & run pytest (publish coverage)
+# -------------------------------------------------------------------
+- stage: BuildTest
+  displayName: 'Build test image & run pytest'
+  dependsOn: Validate
+  condition: succeeded()
+  jobs:
+    - job: BuildAndTest
+      displayName: 'Docker build (test) → pytest → publish results/coverage'
+      pool: { vmImage: $(vmImageName) }
+      steps:
+        - checkout: self
+          clean: true
+
+        - task: Docker@2
+          displayName: 'Login to ACR (for build/base images)'
+          inputs:
+            command: 'login'
+            containerRegistry: '$(dockerRegistryServiceConnection)'
+
+        - script: |
+            set -e
+            export DOCKER_BUILDKIT=1
+            docker build --pull \
+              -t $(localImageTagTest) \
+              -f $(dockerfilePath) \
+              --target test \
+              $(Build.SourcesDirectory)
+          displayName: 'Docker build (test stage)'
+
+        - script: |
+            set -e
+            docker run --rm \
+              -v $(System.DefaultWorkingDirectory):/app \
+              $(localImageTagTest) \
+              pytest -q \
+                     --maxfail=1 \
+                     --cov=scripts \
+                     --cov-report=xml:/app/coverage.xml \
+                     --junitxml=/app/test-results.xml
+          displayName: 'Run tests (coverage + JUnit)'
+
+        - task: PublishTestResults@2
+          displayName: 'Publish unit test results'
+          inputs:
+            testResultsFormat: 'JUnit'
+            testResultsFiles: '$(System.DefaultWorkingDirectory)/test-results.xml'
+            failTaskOnFailedTests: true
+
+        - task: PublishCodeCoverageResults@1
+          displayName: 'Publish coverage to Azure DevOps'
+          inputs:
+            codeCoverageTool: 'Cobertura'
+            summaryFileLocation: '$(System.DefaultWorkingDirectory)/coverage.xml'
+            pathToSources: '$(Build.SourcesDirectory)'
+            failIfCoverageEmpty: true
+
+# -------------------------------------------------------------------
+# Stage 3: Build and push final lean API/runtime image
+# -------------------------------------------------------------------
+- stage: PushFinal
+  displayName: 'Build final image and push to ACR'
+  dependsOn: BuildTest
+  condition: succeeded()
+  jobs:
+    - job: BuildAndPushFinal
+      displayName: 'Build final → push :tag; :latest only from main'
+      pool: { vmImage: $(vmImageName) }
+      steps:
+        - checkout: self
+          clean: true
+
+        - task: Docker@2
+          displayName: 'Login to ACR'
+          inputs:
+            command: 'login'
+            containerRegistry: '$(dockerRegistryServiceConnection)'
+
+        - script: |
+            set -e
+            export DOCKER_BUILDKIT=1
+            docker build --pull \
+              -t $(localImageTag) \
+              -t $(localImageLatest) \
+              -f $(dockerfilePath) \
+              --target final \
+              $(Build.SourcesDirectory)
+          displayName: 'Docker build (final stage)'
+
+        - script: |
+            set -euo pipefail
+            docker tag $(localImageTag) $(remoteImageTag)
+            docker push $(remoteImageTag)
+            if [ "$(Build.SourceBranch)" = "refs/heads/main" ]; then
+              docker tag $(localImageLatest) $(remoteImageLatest)
+              docker push $(remoteImageLatest)
+            else
+              echo "Skipping push of :latest (branch is not main)"
+            fi
+          displayName: 'Push final image'
+
+# -------------------------------------------------------------------
+# Stage 4: Optional ML image — controlled by output from Validate
+# -------------------------------------------------------------------
+- stage: PushML
+  displayName: 'Build and push ML image (optional)'
+  dependsOn: [Validate, PushFinal]
+  condition: and(succeeded(), eq(dependencies.Validate.outputs['has_requirements_ml'], 'true'))
+  jobs:
+    - job: BuildAndPushML
+      displayName: 'Build ml → push :tag; :latest only from main'
+      pool: { vmImage: $(vmImageName) }
+      steps:
+        - checkout: self
+          clean: true
+
+        - task: Docker@2
+          displayName: 'Login to ACR'
+          inputs:
+            command: 'login'
+            containerRegistry: '$(dockerRegistryServiceConnection)'
+
+        - script: |
+            set -e
+            export DOCKER_BUILDKIT=1
+            docker build --pull \
+              -t $(localImageTagMl) \
+              -t $(localImageLatestMl) \
+              -f $(dockerfilePath) \
+              --target ml \
+              $(Build.SourcesDirectory)
+          displayName: 'Docker build (ml stage)'
+
+        - script: |
+            set -euo pipefail
+            docker tag $(localImageTagMl) $(remoteImageTagMl)
+            docker push $(remoteImageTagMl)
+            if [ "$(Build.SourceBranch)" = "refs/heads/main" ]; then
+              docker tag $(localImageLatestMl) $(remoteImageLatestMl)
+              docker push $(remoteImageLatestMl)
+            else
+              echo "Skipping push of ML :latest (branch is not main)"
+            fi
+          displayName: 'Push ML image'

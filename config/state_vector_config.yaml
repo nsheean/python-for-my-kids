@@ -1,0 +1,161 @@
+# ==============================================================================
+# BIMv3 State Vector Configuration – Adaptive AI Digital Twin (v1.3.6)
+# Author: Nathanael Sheean
+# Description:
+#     Configuration for RL environment and forecast-aware state vector generation.
+#     Includes engineered feature set, reward shaping weights, and sensor group
+#     inclusion filters to control modular expansion across future sensor domains.
+# ==============================================================================
+
+# ------------------------------------------------------------------------
+# 1. State Vector Input Features (Numeric, Used by RL Models)
+# ------------------------------------------------------------------------
+features:
+  - Amp_Load               # Raw amperage load reading from sensor
+  - Amp_Zscore             # Z-score standardized Amp_Load per panel
+  - amp_ratio              # Ratio of Amp_Load to panel breaker rating
+  - kWh_estimate           # Estimated energy usage (kWh) for the hour
+  - kwh_rolling_avg        # Rolling average of estimated kWh usage
+  - breaker_rating         # Panel's breaker capacity (amps)
+  - voltage_rating         # Voltage rating for the electrical panel
+  - HVAC_Status            # Binary HVAC operation flag (1=ON, 0=OFF)
+  - Recovery_Memory        # Flag for post-fault memory or cooldown logic
+  - fault_active           # Whether a fault is currently active
+  - full_outage            # Substation-level outage indicator
+  - fault_spike            # Short-term voltage/current anomaly flag
+  - relay_status           # Current state of control relay (0 or 1)
+  - Occupancy_Level        # Modeled or sensed occupancy estimate
+  - occupancy_rating       # Static category of occupancy density
+  - occupancy              # Raw sensed or simulated occupancy count
+  - occupancy_level        # Normalized occupancy index (scaled)
+  - is_weekend             # Boolean flag: True if weekend
+  - weekday                # Integer day of week (0 = Monday)
+  - hour                   # Hour of day (0 to 23)
+  - day                    # Day of the month (1 to 31)
+  - month                  # Month of year (1 to 12)
+  - year                   # Calendar year of reading
+  - season                 # Season label (Winter, Spring, etc.)
+  - temperature            # Modeled building internal temperature (°C)
+  - temperature_value      # NOAA or sensor-based true temp (°C)
+  - Temp_Zscore            # Z-score for internal temperature
+  - temp_warning_status    # Binary flag for moderate heat/cold alert
+  - temp_alert_status      # Binary flag for severe temperature event
+  - TMAX                   # Daily high temperature from NOAA (°C)
+  - TMIN                   # Daily low temperature from NOAA (°C)
+  - PRCP                   # Precipitation (mm) on the day
+  - SNOW                   # Snowfall (cm) on the day
+  - external_temp          # External ambient temperature (°C)
+  - humidity               # Humidity level (%)
+  - wind_speed             # Wind speed at the panel site (m/s)
+  - microclimate_index     # Composite score of solar/shade exposure
+  - shadow_index           # Shadow fraction (0.0 = full sun, 1.0 = full shade)
+  - orientation_deg        # Azimuth angle of the panel (0–360 degrees)
+  - floor_level            # Floor or elevation tier of the panel
+  - Latitude_y             # EPSG:3857 Y coordinate (meters north)
+  - Longitude_x            # EPSG:3857 X coordinate (meters east)
+  - Elevation_z            # Vertical elevation (meters above sea level)
+
+# -----------------------------------------------------------------------
+# 2. Context Features (Non-Numeric, For Metadata/Indexing/Debugging)
+# -----------------------------------------------------------------------
+context_features:
+  - timestamp              # ISO 8601 timestamp of the reading
+  - panel_id               # Local panel ID used in building systems
+  - Panels_GlobalID        # Global unique panel identifier
+  - sensor_id              # Unique identifier of the sensor hardware
+  - reading_id             # Unique ID for each reading instance
+  - panel_type             # Categorical label (e.g., 'HVAC Panel')
+  - model_type             # Forecast model used (e.g., 'LSTM', 'RF')
+  - sensor_type            # Type of signal (e.g., 'Amp_Load', 'Temp')
+
+# ----------------------------------------------------------------------
+# 3. Reward Function Weights (Used by SensorEnv)
+# ----------------------------------------------------------------------
+reward_weights:
+  energy_penalty: 1.0              # Penalize excessive energy usage (from kWh_estimate)
+  temperature_penalty: 0.5         # Penalize deviation from ideal temperature (absolute difference from ideal_temperature)
+  microclimate_bonus: 0.1          # Reward favorable local environmental conditions (e.g., insulation or shading)
+  shadow_penalty: 0.3              # Penalize panels with excessive shadowing (from shadow_index)
+  orientation_bonus: 0.2           # Reward optimal panel orientation (via trigonometric proxy of orientation_deg)
+  outage_penalty: -1.5             # Heavily penalize relay toggling during substation-triggered outage
+  hvac_efficiency_bonus: 0.00      # Placeholder (future): reward if HVAC performs well relative to energy use
+  forecast_penalty: 0.5            # Penalize forecast inaccuracy (scales with RMSE of prediction)
+  forecast_bonus: 1.5              # Reward forecast accuracy (scales with R² of prediction)
+  latitude_bonus: 0.2              # Reward panels in favorable latitudes (e.g., solar exposure)
+  floor_level_bonus: 0.1        # Penalize panels on lower floors (e.g., less solar exposure)
+
+# ----------------------------------------------------------------------
+# 4. RL and Forecast Parameters
+# ----------------------------------------------------------------------
+window_size: 3                   # Number of historical timesteps in state
+ideal_temperature: 22            # Temperature comfort baseline in °C
+
+# ----------------------------------------------------------------------
+# 5. Sensor Type Inclusion (for modular filtering and expansion)
+# ----------------------------------------------------------------------
+sensor_type_inclusion:
+  - electrical           # Amp load, relay status, breaker metadata
+  - temperature          # Indoor or ambient temperature sensors
+  - hvac                 # HVAC status, cycles, and load estimators
+  - weather              # NOAA fields: TMAX, TMIN, PRCP, SNOW
+  - occupancy            # Derived or sensor-based human presence
+  - water flow           # Future: plumbing and leak detection
+  - fault detection      # Fault, recovery, full outage flags
+  - energy consumption   # Derived kWh and power load indicators
+  - relay status         # Future: high-frequency relay logging
+  - microclimate         # Shadow index, sunlight exposure, etc.
+  - air quality          # Future: PM2.5, VOC, CO₂ sensors
+  - lighting             # Future: lighting systems control/load
+  - vibration            # Future: mechanical health (motors, elevators)
+  - humidity             # Future: indoor humidity levels
+  - pressure             # Future: building pressurization metrics
+  - co2 concentration    # Future: indoor air quality metrics
+  - panel thermal load   # Future: infrared or temperature-sensor integrated panels
+
+# ----------------------------------------------------------------------
+# 6. Forecast and Inference Output Fields (for validation and visualization)
+# ----------------------------------------------------------------------
+forecast_features:
+  - panel_id
+  - timestamp
+  - Amp_Load_true
+  - Amp_Load_pred
+  - Amp_Load_residual
+  - temperature_value
+  - occupancy_level
+  - panel_type
+  - Latitude_y
+  - Longitude_x
+  - Elevation_z
+
+inference_features:
+  - Occupancy_Level
+  - TMAX
+  - TMIN
+  - PRCP
+  - SNOW
+  - Temp_Zscore
+  - Amp_Zscore
+  - kWh_estimate
+  - is_weekend
+  - hour
+  - month
+  - HVAC_Status
+  - Recovery_Memory
+  - floor_level
+  - Elevation_z
+  - Latitude_y
+  - Longitude_x
+  - timestamp
+  - dayofweek
+  - Amp_Load_pred
+
+# ======================================================================
+# Notes:
+# - Add or deactivate fields modularly via `sensor_type_inclusion`
+# - Ensure all listed `features` are included in state vectors from EDA
+# - This file is used both by `SensorEnv` (RL) and `state_vector_preprocessing.py`
+# - The `forecast_features` list defines expected columns in LSTM forecast outputs
+# - The `inference_features` list defines required fields for post-training diagnostics
+# - These schemas are used for automated validation in diagnostic visualizations
+# ======================================================================

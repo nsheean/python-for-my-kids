@@ -1,0 +1,46 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix qcore:      <http://ontology.qci.global/qcore#> .
+@prefix infra:      <http://ontology.qci.global/infrastructure#> .
+@prefix mobility:   <http://ontology.qci.global/mobility#> .
+@prefix cognition:  <http://ontology.qci.global/cognition#> .
+@prefix simulation: <http://ontology.qci.global/simulation#> .
+@prefix gov:        <http://ontology.qci.global/governance#> .
+@prefix ethics:     <http://ontology.qci.global/ethics#> .
+@prefix conceptual: <http://ontology.qci.global/conceptual#> .
+@prefix social:     <http://ontology.qci.global/social#> .
+@prefix quantum:    <http://ontology.qci.global/quantum#> .
+@prefix federation: <http://ontology.qci.global/federation#> .
+@prefix spec:       <http://ontology.qci.global/speculative#> .
+
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+
+<http://ontology.qci.global/ontology/qci> a owl:Ontology ;
+  rdfs:label     "QCI: Quantum-Civic Infrastructure Ontology" ;
+  rdfs:comment   "The QCI Ontology defines a complete semantic architecture for agentic, self-governing, and cognitively reflective smart cities." ;
+  owl:versionIRI  <http://ontology.qci.global/ontology/qci/v0.1.1> ;
+  owl:versionInfo "v0.1.1" ;
+  owl:imports
+    <http://ontology.qci.global/ontology/llm-core> ,
+    <http://ontology.qci.global/ontology/llm-governance> ,
+    <http://ontology.qci.global/ontology/llm-safety> ,
+    <http://ontology.qci.global/ontology/llm-audit> ,
+    <http://ontology.qci.global/ontology/qcore/qcore.ttl> ,
+    <http://ontology.qci.global/ontology/infrastructure/infrastructure.ttl> ,
+    <http://ontology.qci.global/ontology/mobility/mobility.ttl> ,
+    <http://ontology.qci.global/ontology/cognition/cognition.ttl> ,
+    <http://ontology.qci.global/ontology/simulation/simulation.ttl> ,
+    <http://ontology.qci.global/ontology/governance/governance.ttl> ,
+    <http://ontology.qci.global/ontology/ethics/ethics.ttl> ,
+    <http://ontology.qci.global/ontology/conceptual/conceptual.ttl> ,
+    <http://ontology.qci.global/ontology/social/social.ttl> ,
+    <http://ontology.qci.global/ontology/quantum/quantum.ttl> ,
+    <http://ontology.qci.global/ontology/federation/federation.ttl> ,
+    <http://ontology.qci.global/ontology/speculative/speculative.ttl> ;
+  dct:creator        "Nathanael David Sheean" ;
+  dct:license        "All rights reserved by Nathanael David Sheean." ;
+  prov:wasAttributedTo "Nathanael David Sheean" .

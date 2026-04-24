@@ -1,0 +1,30 @@
+---
+config:
+  layout: elk
+  theme: redux
+  look: classic
+---
+flowchart TD
+    UI["100 User Interface ingress"] --> AUTH["102 Identity and token auth"]
+    AUTH --> ATT["104 Remote attestation"]
+    ATT --> POL["106 Policy engine<br>Deny by default"] & KEY["190 Ephemeral signing key<br>Per request"]
+    POL --> POLICY["Allow rules:<br>Ontology scope, analyses, views,<br>tables, stats only"] & RED["120 Deterministic redactor"] & OWNPOL["108 Per owner<br>Policy and keys"]
+    RED --> BUF["122 TTL buffer<br>Volatile only"] & ASSURE["150 GAN assurance<br>+ Secret sentinel"]
+    BUF --> KV["124 Embeddings and KV<br>In RAM"] & Z1["126 Zeroize buffer<br>On expiry"]
+    KV --> LLM["130 LLM inference"] & Z2["128 Zeroize embeddings<br>And KV"]
+    LLM --> ONT["134 Ontology gate<br>Whitelist"] & Z3["132 No disk writes<br>Of prompts or logits"]
+    ONT --> QOS["136 Quality checks"] & ASSURE
+    QOS --> ASSURE
+    LEAKAGE["140 Leakage bounds:<br>Direct IDs, verbatim text,<br>Out-of-scope tokens,<br>Re-ID risk, embeddings,<br>Side-channels"] --> ASSURE
+    ASSURE --> PG["160 Print gate<br>Enforce deny-all except allow"]
+    POLICY --> PG
+    PG -- allow --> ALLOW["180 Allowed outputs:<br>Aggregated tables, stats,<br>Ontology narratives,<br>Visualizations only"]
+    PG -- deny --> SAFE["Safe denial message"]
+    ALLOW --> VIZ["182 Visualizer<br>Graphs, tables, statistics"]
+    VIZ --> SIGN["184 Signed output envelope"]
+    SIGN --> EMIT["186 Emit to UI/UX<br>Role scoped"] & REC["192 Content free<br>Audit record"]
+    KEY --> REC
+    REC --> CHAIN["194 Forward secure<br>Hash chain"]
+    OWNPOL --> BLOOM["110 Per owner<br>Bloom filters"]
+    BLOOM --> ASSURE
+    PG --> METRICS["170 Safety objectives:<br>Leakage pre deploy &lt;=1e-6<br>Leakage post gate &lt;=1e-7<br>False block &lt;=2%<br>Attestation pass 100%<br>Zeroize &lt;=50ms<br>Role alignment enforced"]

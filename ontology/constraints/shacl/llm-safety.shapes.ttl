@@ -1,0 +1,38 @@
+@prefix sh:  <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix lls: <http://ontology.qci.global/llm/safety#> .
+@prefix llg: <http://ontology.qci.global/llm/governance#> .
+
+# Redaction policy must specify TTL and at least one secret class removal
+[] a sh:NodeShape ;
+   sh:targetClass lls:RedactionPolicy ;
+
+   sh:property [ sh:path lls:ttlSeconds  ; sh:minInclusive 1 ; sh:maxInclusive 120 ; sh:datatype xsd:integer ] ;
+   sh:property [ sh:path lls:removesClass ; sh:minCount 1 ] ;
+
+   sh:severity sh:Violation ;
+   sh:message "RedactionPolicy must set TTL in [1,120] seconds and remove at least one SecretClass." .
+
+# Leakage window must not exceed targetRate of its bound SLO
+[] a sh:NodeShape ;
+   sh:targetClass lls:LeakageWindow ;
+
+   sh:property [ sh:path lls:assessedAgainst ; sh:minCount 1 ; sh:message "LeakageWindow must reference an SLO." ] ;
+   sh:property [ sh:path lls:windowTokens    ; sh:minInclusive 1 ; sh:datatype xsd:integer ] ;
+   sh:property [ sh:path lls:observedLeakageRate ; sh:minInclusive 0.0 ; sh:datatype xsd:decimal ] ;
+
+   sh:sparql [
+     sh:message "Observed leakage exceeds the targetRate of the referenced SLO." ;
+     sh:prefixes <http://www.w3.org/ns/shacl#> ;
+     sh:select """
+       SELECT $this
+       WHERE {
+         $this lls:observedLeakageRate ?rate ;
+               lls:assessedAgainst ?slo .
+         ?slo  llg:targetRate ?target .
+         FILTER ( xsd:decimal(?rate) > xsd:decimal(?target) )
+       }
+     """
+   ] ;
+
+   sh:severity sh:Violation .

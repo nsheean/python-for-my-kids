@@ -1,0 +1,78 @@
+name: BIMv3 CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11.10"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install pip and pip-tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install pip-tools
+
+      - name: Compile Dependencies
+        run: |
+          pip-compile requirements.in -o temp.lock
+          pip-sync temp.lock
+          rm -f temp.lock
+
+      - name: Run Setup
+        run: ./setup.sh
+
+      - name: Verify Secure Paths
+        run: python scripts/security/clean_sensitive_artifacts.py
+
+      - name: Run Tests with Coverage
+        run: |
+          pytest --cov=./ --cov-report=html --cov-report=xml --cov-report=term
+
+      - name: Upload Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: htmlcov/
+
+      - name: Build Documentation
+        run: |
+          if [ -d docs ]; then
+            cd docs
+            make html
+            cd ..
+          else
+            echo "::warning::Documentation directory not found."
+
+      - name: Upload Documentation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sphinx-docs
+          path: docs/_build/html
+
+      - name: Bundle Reports
+        if: success()
+        run: zip -r reports.zip htmlcov/ docs/_build/html
+
+      - name: Upload All Reports
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports.zip

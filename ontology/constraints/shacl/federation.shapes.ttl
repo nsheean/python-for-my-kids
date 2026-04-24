@@ -1,0 +1,42 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix federation: <http://ontology.qci.global/federation#> .
+
+federation:TermShape a sh:NodeShape ;
+  sh:target [ sh:nodeKind sh:IRI ;
+              sh:sparql """SELECT ?this WHERE { FILTER(STRSTARTS(STR(?this), STR(federation:))) }""" ] ;
+  sh:property [ sh:path rdfs:label   ; sh:minCount 1 ] ;
+  sh:property [ sh:path rdfs:comment ; sh:minCount 1 ] .
+
+federation:ObjectPropertyShape a sh:NodeShape ;
+  sh:targetClass owl:ObjectProperty ;
+  sh:sparql [
+    sh:message "ObjectProperty in federation namespace must have domain and range." ;
+    sh:select """
+      PREFIX federation: <http://ontology.qci.global/federation#>
+      PREFIX rdfs:       <http://www.w3.org/2000/01/rdf-schema#>
+      SELECT ?this WHERE {
+        ?this a <http://www.w3.org/2002/07/owl#ObjectProperty> .
+        FILTER(STRSTARTS(STR(?this), STR(federation:))) .
+        FILTER NOT EXISTS { ?this rdfs:domain ?d } .
+        FILTER NOT EXISTS { ?this rdfs:range  ?r } .
+      }"""
+  ] .
+
+federation:KindGuard a sh:NodeShape ;
+  sh:target [ sh:nodeKind sh:IRI ;
+              sh:sparql """SELECT ?this WHERE { FILTER(STRSTARTS(STR(?this), STR(federation:))) }""" ] ;
+  sh:sparql [
+    sh:message "federation IRI should be a Class/Property/Individual." ;
+    sh:select """
+      SELECT ?this WHERE {
+        FILTER NOT EXISTS { ?this a ?t .
+          FILTER(?t IN (
+            <http://www.w3.org/2002/07/owl#Class>,
+            <http://www.w3.org/2002/07/owl#ObjectProperty>,
+            <http://www.w3.org/2002/07/owl#DatatypeProperty>,
+            <http://www.w3.org/2002/07/owl#AnnotationProperty>,
+            <http://www.w3.org/2002/07/owl#NamedIndividual>)) }
+      }"""
+  ] .

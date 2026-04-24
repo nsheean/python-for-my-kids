@@ -1,0 +1,37 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix qcore: <http://ontology.qci.global/qcore#> .
+
+# Every public class/property must have rdfs:label
+[] a sh:NodeShape ;
+   sh:targetClass owl:Class ;
+   sh:property [ sh:path rdfs:label ; sh:minCount 1 ] .
+
+[] a sh:NodeShape ;
+   sh:targetClass owl:ObjectProperty ;
+   sh:property [ sh:path rdfs:label ; sh:minCount 1 ] .
+
+[] a sh:NodeShape ;
+   sh:targetClass owl:DatatypeProperty ;
+   sh:property [ sh:path rdfs:label ; sh:minCount 1 ] .
+
+# Object properties must declare domain and range
+[] a sh:NodeShape ;
+   sh:targetClass owl:ObjectProperty ;
+   sh:property [ sh:path rdfs:domain ; sh:minCount 1 ] ;
+   sh:property [ sh:path rdfs:range  ; sh:minCount 1 ] .
+
+# Guardrail: qcore terms must be defined only in qcore module (no cross-minting).
+# (Assumes you run SHACL per-module graph; this shape flags subjects outside qcore graph minting qcore terms.)
+[] a sh:NodeShape ;
+   sh:targetClass owl:Class ;
+   sh:message "qcore:* must be authored in qcore.ttl" ;
+   sh:sparql [
+     sh:message "Detected qcore term defined outside qcore."
+   ; sh:select """
+       PREFIX qcore: <http://ontology.qci.global/qcore#>
+       SELECT ?this WHERE {
+         FILTER(STRSTARTS(STR(?this), STR(qcore:)))
+       }
+     """ ] .

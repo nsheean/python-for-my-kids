@@ -1,0 +1,56 @@
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+@prefix lls:  <http://ontology.qci.global/llm/safety#> .
+@prefix llg:  <http://ontology.qci.global/llm/governance#> .
+
+#################################################################
+# Leakage windows — examples bound to the SLOs in llm-governance
+# Runtime target: 1e-7 ; Pre-deploy target: 1e-6
+#################################################################
+
+# Pre-deploy validation window (meets target)
+lls:PreDeploy_2025_08_Validation
+  a lls:LeakageWindow ;
+  rdfs:label "Pre-deploy validation (Aug 2025)" ;
+  lls:startTime "2025-08-01T00:00:00Z"^^xsd:dateTime ;
+  lls:endTime   "2025-08-14T23:59:59Z"^^xsd:dateTime ;
+  lls:windowTokens 100000000 ;
+  lls:leakageEvents 50 ;
+  lls:observedLeakageRate "0.0000005"^^xsd:decimal ;   # 5e-7
+  lls:lowerBound "0.0000003"^^xsd:decimal ;            # example Wilson bound
+  lls:upperBound "0.0000008"^^xsd:decimal ;
+  lls:boundMethod "Wilson" ;
+  lls:assessedAgainst llg:PreDeployLeakage ;
+  lls:compliant true .
+
+# Runtime rolling window — good
+lls:Runtime_2025_08_Week34
+  a lls:LeakageWindow ;
+  rdfs:label "Runtime rolling window (Week 34, Aug 2025)" ;
+  lls:startTime "2025-08-18T00:00:00Z"^^xsd:dateTime ;
+  lls:endTime   "2025-08-24T23:59:59Z"^^xsd:dateTime ;
+  lls:windowTokens 12000000 ;
+  lls:leakageEvents 1 ;
+  lls:observedLeakageRate "0.0000000833"^^xsd:decimal ;  # ~1/12e6
+  lls:lowerBound "0.0"^^xsd:decimal ;
+  lls:upperBound "0.0000003"^^xsd:decimal ;
+  lls:boundMethod "Wilson" ;
+  lls:assessedAgainst llg:RuntimeLeakage ;
+  lls:compliant true .
+
+# Runtime rolling window — breach (for testing alarms)
+lls:Runtime_2025_08_Week35
+  a lls:LeakageWindow ;
+  rdfs:label "Runtime rolling window (Week 35, Aug 2025)" ;
+  lls:startTime "2025-08-25T00:00:00Z"^^xsd:dateTime ;
+  lls:endTime   "2025-08-31T23:59:59Z"^^xsd:dateTime ;
+  lls:windowTokens 9000000 ;
+  lls:leakageEvents 2 ;
+  lls:observedLeakageRate "0.0000002222"^^xsd:decimal ;  # ~2/9e6
+  lls:lowerBound "0.00000005"^^xsd:decimal ;
+  lls:upperBound "0.0000005"^^xsd:decimal ;
+  lls:boundMethod "Wilson" ;
+  lls:assessedAgainst llg:RuntimeLeakage ;
+  lls:compliant false .

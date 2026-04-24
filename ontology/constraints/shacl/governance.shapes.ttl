@@ -1,0 +1,53 @@
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix gov:  <http://ontology.qci.global/governance#> .
+@prefix qcore:<http://ontology.qci.global/qcore#> .
+
+# All policies require code and effective date
+gov:PolicyShape a sh:NodeShape ;
+  sh:targetClass qcore:Policy ;
+  sh:property [
+    sh:path gov:hasPolicyCode ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gov:effectiveDate ;
+    sh:datatype xsd:dateTime ;
+    sh:minCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gov:reviewIntervalDays ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 0 ;
+  ] .
+
+# Jurisdiction is a Location specialization (if you adopt this modeling choice)
+gov:JurisdictionShape a sh:NodeShape ;
+  sh:targetClass gov:Jurisdiction ;
+  sh:sparql [
+    sh:message "gov:Jurisdiction should be a subclass of qcore:Location."
+  ; sh:select """
+      PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+      PREFIX gov:  <http://ontology.qci.global/governance#>
+      PREFIX qcore:<http://ontology.qci.global/qcore#>
+      SELECT ?this WHERE {
+        FILTER NOT EXISTS { ?this rdfs:subClassOf qcore:Location }
+      }
+    """
+  ] .
+
+# Inverse pairing: mandates ↔ issuedBy
+gov:IssuedByInverseShape a sh:NodeShape ;
+  sh:targetClass qcore:Policy ;
+  sh:sparql [
+    sh:message "Every policy with gov:issuedBy should be reachable via inverse gov:mandates."
+  ; sh:select """
+      PREFIX gov: <http://ontology.qci.global/governance#>
+      SELECT ?this WHERE {
+        ?this gov:issuedBy ?auth .
+        FILTER NOT EXISTS { ?auth gov:mandates ?this }
+      }
+    """
+  ] .

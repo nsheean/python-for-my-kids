@@ -1,0 +1,34 @@
+{
+    "folders": [
+        {
+            "path": "."
+        }
+    ],
+    "settings": {
+        "python.pythonPath": "C:/Users/YOUR_USERNAME/Anaconda3/envs/arcgispro-py3/python.exe",
+        "python.defaultInterpreterPath": "C:/Users/YOUR_USERNAME/Anaconda3/envs/arcgispro-py3/python.exe",
+        "python.envFile": "${workspaceFolder}/.env",
+        "python.analysis.extraPaths": [
+            "scripts",
+            "scripts/modeling",
+            "scripts/modeling/utils",
+            "scripts/modeling/reinforcement_learning",
+            "scripts/tools/visualizations",
+            "scripts/preprocessing",
+            "scripts/simulation",
+            "scripts/api",
+            "config"
+        ],
+        "python.analysis.typeCheckingMode": "basic",
+        "python.linting.enabled": true,
+        "python.linting.pylintEnabled": true,
+        "python.linting.mypyEnabled": false,
+        "python.linting.pyrightEnabled": true,
+        "python.formatting.provider": "black",
+        "editor.formatOnSave": true,
+        "files.exclude": {
+            "**/__pycache__": true,
+            "**/.DS_Store": true
+        }
+    }
+}

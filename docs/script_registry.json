@@ -1,0 +1,325 @@
+{
+  "version": "1.3.6",
+  "last_update": "2025-05-08",
+  "modules": {
+    "modeling": {
+      "forecasting": {
+        "metrics.py": {
+          "metrics.py": {
+            "forecasting_module.py": {
+              "version": "1.3.6",
+              "last_modified": "2025-05-08",
+              "description": "Modular forecast logic for LSTM",
+              "dependencies": [
+                "tensorflow",
+                "numpy"
+              ],
+              "status": "active"
+            }
+          },
+          "reinforcement_learning": {
+            "train_pipeline_orchestrator.py": {
+              "version": "1.3.6",
+              "last_modified": "2025-05-08",
+              "description": "Orchestrates the entire RL training pipeline",
+              "dependencies": [
+                "tensorflow",
+                "numpy",
+                "pandas"
+              ],
+              "entry_point": true,
+              "status": "active"
+            },
+            "data_update_monitor.py": {
+              "version": "1.3.6",
+              "last_modified": "2025-05-08",
+              "description": "Monitors and logs data drift events",
+              "dependencies": [
+                "arcpy",
+                "pandas",
+                "subprocess"
+              ],
+              "status": "active"
+            },
+            "run_rl_inference.py": {
+              "version": "1.3.6",
+              "last_modified": "2025-05-08",
+              "description": "Executes inference for trained RL models",
+              "dependencies": [
+                "tensorflow"
+              ],
+              "entry_point": true,
+              "status": "beta"
+            },
+            "reward_anomaly_detector.py": {
+              "reward_anomaly_detector.py": {
+                "rl_env.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Reinforcement learning environment",
+                  "dependencies": [
+                    "gym",
+                    "numpy"
+                  ],
+                  "status": "active"
+                }
+              },
+              "utils": {
+                "validate_input_schema.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Validates input schema consistency and format",
+                  "dependencies": [
+                    "jsonschema"
+                  ],
+                  "status": "active"
+                },
+                "data_loader.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Data ingestion and preprocessing",
+                  "dependencies": [
+                    "pandas",
+                    "numpy"
+                  ],
+                  "status": "active"
+                },
+                "logger.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Centralized logging and error handling",
+                  "dependencies": [
+                    "os"
+                  ],
+                  "status": "active"
+                },
+                "state_vector_builder.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Constructs state vectors for LSTM and RL",
+                  "dependencies": [
+                    "numpy",
+                    "pandas"
+                  ],
+                  "status": "active"
+                }
+              }
+            },
+            "tools": {
+              "diagnostics": {
+                "check_header_safety.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Verifies data headers for consistency",
+                  "dependencies": [
+                    "pandas"
+                  ],
+                  "status": "active"
+                },
+                "fix_datetime_shadowing.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Resolves datetime shadowing conflicts in dataset",
+                  "dependencies": [
+                    "pandas"
+                  ],
+                  "status": "active"
+                },
+                "simulate_diagnostic.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Runs diagnostic checks on synthetic sensor datasets",
+                  "dependencies": [
+                    "pandas",
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                }
+              },
+              "visualizations": {
+                "simulation_diagnostics_plotter.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Visual diagnostics for simulation outputs",
+                  "dependencies": [
+                    "matplotlib",
+                    "seaborn"
+                  ],
+                  "status": "active"
+                },
+                "reward_trend_change_detector.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Tracks reward trend anomalies over time",
+                  "dependencies": [
+                    "matplotlib",
+                    "seaborn"
+                  ],
+                  "status": "active"
+                },
+                "confusion_matrix_overlay.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Plots confusion matrix with statistical overlays",
+                  "dependencies": [
+                    "matplotlib",
+                    "seaborn"
+                  ],
+                  "status": "beta"
+                }
+              "sensor_load_plotter.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Visualizes sensor data distribution and load patterns",
+                  "dependencies": [
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                },
+                "simulation_diagnostics_plotter_pre.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Pre-simulation diagnostics, precursor to simulation_diagnostics_plotter.py",
+                  "dependencies": [
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                },
+                "forecast_and_inference_plotter.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Plots forecast vs inference comparisons",
+                  "dependencies": [
+                    "matplotlib",
+                    "seaborn"
+                  ],
+                  "status": "beta"
+                },
+                "model_performance_plots.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Plots RL training metrics",
+                  "dependencies": [
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                },
+                "reward_distribution_plotter.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Visualizes reward distributions",
+                  "dependencies": [
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                },
+                "training_diagnostics_plotter.py": {
+                  "version": "1.3.6",
+                  "last_modified": "2025-05-08",
+                  "description": "Visualizes training diagnostics",
+                  "dependencies": [
+                    "matplotlib"
+                  ],
+                  "status": "active"
+                }
+              }
+            },
+            "tests": {
+              "test_data_update_monitor.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests data update monitoring and drift detection",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              },
+              "test_inference_cli.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests inference CLI execution and response parsing",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              },
+              "test_serve_model.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests API model serving and data validation",
+                "dependencies": [
+                  "pytest",
+                  "flask"
+                ],
+                "status": "active"
+              },
+              "test_train_forecaster.py": {
+                ,
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests forecasting model training and residual analysis",
+                "dependencies": [
+                  "pytest",
+                  "tensorflow"
+                ],
+                "status": "active"
+              }
+          "test_eda_cleaning.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Testing data cleaning module for consistency",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              },
+              "test_train_pipeline_orchestrator.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Comprehensive test for pipeline orchestrator",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              },
+              "test_metrics.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests for metrics.py",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              },
+              "test_saved_forecast_model.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Validates saved forecast models",
+                "dependencies": [
+                  "pytest",
+                  "tensorflow"
+                ],
+                "status": "active"
+              },
+              "test_state_vector_builder.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Tests state vector builder",
+                "dependencies": [
+                  "pytest",
+                  "numpy"
+                ],
+                "status": "active"
+              },
+              "test_validate_input_schema.py": {
+                "version": "1.3.6",
+                "last_modified": "2025-05-08",
+                "description": "Validates input schema consistency",
+                "dependencies": [
+                  "pytest"
+                ],
+                "status": "active"
+              }
+            }
+          }
+        }

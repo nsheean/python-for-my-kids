@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>BIMv3 Live Dashboard</title>
+    <meta http-equiv="refresh" content="60">
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Live Sensor Stream (Latest)</h1>
+    <table id="data-table">
+        <thead><tr><th>Timestamp</th><th>Panel</th><th>Amp</th><th>kWh</th><th>Temp</th><th>Fault</th></tr></thead>
+        <tbody></tbody>
+    </table>
+    <script>
+        fetch("/api/latest")
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.querySelector("#data-table tbody");
+                tbody.innerHTML = "";
+                data.forEach(row => {
+                    tbody.innerHTML += `<tr>
+                        <td>${row.timestamp}</td>
+                        <td>${row.panel_id}</td>
+                        <td>${row.Amp_Load}</td>
+                        <td>${row.kwh_usage}</td>
+                        <td>${row.temperature_value || row.temperature}</td>
+                        <td>${row.fault_active}</td>
+                    </tr>`;
+                });
+            });
+    </script>
+</body>
+</html>

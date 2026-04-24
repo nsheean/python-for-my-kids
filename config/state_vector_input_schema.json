@@ -1,0 +1,249 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "BIMv3 State Vector Input Schema",
+    "description": "Defines the expected structure and fields for valid IoT sensor state vector input.",
+    "type": "object",
+    "required": [
+        "temperature_value",
+        "amp_load",
+        "kwh_usage",
+        "occupancy_level",
+        "fault_active",
+        "full_outage",
+        "relay_status",
+        "Panels_GlobalID",
+        "timestamp",
+        "sensor_type"
+    ],
+    "properties": {
+        "temperature_value": {
+            "type": "number",
+            "description": "Sensor reading of electrical panel temperature in Celsius."
+        },
+        "amp_load": {
+            "type": "number",
+            "description": "Ampere load drawn by the panel."
+        },
+        "kwh_usage": {
+            "type": "number",
+            "description": "Cumulative energy usage (kWh)."
+        },
+        "occupancy_level": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Discrete occupancy level (low, medium, high) category converted to float."
+        },
+        "fault_active": {
+            "type": "boolean",
+            "description": "Boolean flag for detected panel fault."
+        },
+        "full_outage": {
+            "type": "boolean",
+            "description": "Boolean flag for full electrical outage condition."
+        },
+        "relay_status": {
+            "type": "string",
+            "enum": [
+                "ON",
+                "OFF"
+            ],
+            "description": "Relay switch state of the panel."
+        },
+        "Panels_GlobalID": {
+            "type": "string",
+            "description": "Unique identifier linking input to panel spatial feature."
+        },
+        "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp of the sensor reading (ISO 8601)."
+        },
+        "sensor_type": {
+            "type": "string",
+            "description": "Type of sensor input (e.g., 'Amp_Load', 'Temp', etc.)."
+        },
+        "sensor_id": {
+            "type": "string",
+            "description": "Internal unique sensor identifier."
+        },
+        "panel_type": {
+            "type": "string",
+            "description": "The electrical classification or location of the panel."
+        },
+        "amp_ratio": {
+            "type": "number",
+            "description": "Normalized amp load to breaker rating ratio."
+        },
+        "amp_zscore": {
+            "type": "number",
+            "description": "Z-score normalized amp load across panel history."
+        },
+        "breaker_rating": {
+            "type": "number",
+            "description": "Panel’s rated max amperage."
+        },
+        "floor_level": {
+            "type": "string",
+            "description": "Building floor or elevation grouping."
+        },
+        "voltage_rating": {
+            "type": "number",
+            "description": "Voltage level of the panel."
+        },
+        "location_category": {
+            "type": "string",
+            "description": "Location category (e.g., 'basement', 'rooftop')."
+        },
+        "year": {
+            "type": "integer",
+            "description": "Year extracted from the timestamp."
+        },
+        "month": {
+            "type": "integer",
+            "description": "Month extracted from the timestamp."
+        },
+        "day": {
+            "type": "integer",
+            "description": "Day extracted from the timestamp."
+        },
+        "hour": {
+            "type": "integer",
+            "description": "Hour extracted from the timestamp."
+        },
+        "weekday": {
+            "type": "integer",
+            "description": "Day of week (0=Mon, 6=Sun)."
+        },
+        "is_weekend": {
+            "type": "boolean",
+            "description": "Whether the record falls on a weekend."
+        },
+        "kwh_rolling_avg": {
+            "type": "number",
+            "description": "Rolling average of kWh usage over defined window."
+        },
+        "amp_load_rolling_avg": {
+            "type": "number",
+            "description": "Rolling average of amp load over defined window."
+        },
+        "final_frac": {
+            "type": "number",
+            "description": "Final fractional usage of breaker capacity."
+        },
+        "fault_spike": {
+            "type": "boolean",
+            "description": "Flag indicating a transient spike or surge fault."
+        },
+        "Latitude_y": {
+            "type": "number",
+            "description": "Latitude coordinate of the panel location."
+        },
+        "Longitude_x": {
+            "type": "number",
+            "description": "Longitude coordinate of the panel location."
+        },
+        "Elevation_z": {
+            "type": "number",
+            "description": "Elevation (meters) of panel above sea level."
+        },
+        "PRCP": {
+            "type": "number",
+            "description": "Precipitation (mm) from NOAA daily weather record."
+        },
+        "SNOW": {
+            "type": "number",
+            "description": "Snowfall (mm) from NOAA daily weather record."
+        },
+        "install_date": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Original install date of the panel."
+        },
+        "reading_id": {
+            "type": "string",
+            "description": "Unique identifier for individual reading."
+        },
+        "temp_warning_status": {
+            "type": "string",
+            "description": "Temperature warning status (e.g., 'none', 'warning')."
+        },
+        "temp_alert_status": {
+            "type": "string",
+            "description": "Temperature alert status (e.g., 'normal', 'alert')."
+        },
+        "type_FDNY Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for FDNY Panel."
+        },
+        "type_Floor Distribution Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Floor Distribution Panel."
+        },
+        "type_Furnace Room Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Furnace Room Panel."
+        },
+        "type_HVAC Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for HVAC Panel."
+        },
+        "type_Mechanical Room Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Mechanical Room Panel."
+        },
+        "type_Server Room Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Server Room Panel."
+        },
+        "type_Shop Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Shop Panel."
+        },
+        "type_Stores Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Stores Panel."
+        },
+        "type_Substation Feeder Room Panel": {
+            "type": "integer",
+            "enum": [
+                0,
+                1
+            ],
+            "description": "One-hot flag for Substation Feeder Room Panel."
+        }
+    },
+    "additionalProperties": true
+}

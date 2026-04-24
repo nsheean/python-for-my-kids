@@ -1,0 +1,209 @@
+---
+config:
+  look: classic
+  theme: neutral
+  layout: elk
+---
+%% BIMv3_RDF • Provisional Patent Figure 1 (Truth-aligned RDF Graph System)
+flowchart TD
+
+%% =============== CONTRACTS & STORE ===============
+subgraph CONTRACTS["CONTRACTS (authoritative)"]
+  ONT["Ontology (RDF/OWL)"]
+  SHP["SHACL Shapes"]
+end
+
+subgraph STORE["SEMANTIC CORE"]
+  COMMIT["Commit Gate (shape + state)"]
+  RDF[("RDF Graph Store")]
+  PROV["Provenance Writer (prov:Activity)"]
+end
+
+%% Contract enforcement
+SHP ==> COMMIT
+ONT -.-> COMMIT
+COMMIT --> RDF
+PROV --> RDF
+
+%% =============== DOMAIN GRAPH (ENTITIES & RELATIONS) ===============
+subgraph DOMAIN["DOMAIN GRAPH (entities & relations)"]
+  Location["Location"]
+  CityBlock["City Block"]
+  Building["Building"]
+  Panel["Panel"]
+  HVAC["HVAC System"]
+  WaterSystem["Water System"]
+  LightingSystem["Lighting System"]
+  Sensor["Sensor"]
+  MeasurementType["Measurement Type"]
+  Unit["Unit"]
+  WeatherCondition["Weather Condition"]
+  OccupancyLevel["Occupancy Level"]
+  TimeInterval["Time Interval"]
+  PanelMetadata["Panel Metadata"]
+end
+
+%% Topology relations (persisted via COMMIT)
+Location -- contains --> CityBlock
+CityBlock -- contains --> Building
+Building -- has panel --> Panel
+Building -- has HVAC --> HVAC
+Building -- has water system --> WaterSystem
+Building -- has lighting system --> LightingSystem
+Panel -- monitored by --> Sensor
+HVAC -- monitored by --> Sensor
+WaterSystem -- monitored by --> Sensor
+LightingSystem -- monitored by --> Sensor
+Sensor -- measures --> MeasurementType
+MeasurementType -- has unit --> Unit
+WeatherCondition -- affects --> Sensor
+OccupancyLevel -- affects --> Sensor & Panel
+
+%% Persist structural triples
+Location --> COMMIT
+CityBlock --> COMMIT
+Building --> COMMIT
+Panel --> COMMIT
+HVAC --> COMMIT
+WaterSystem --> COMMIT
+LightingSystem --> COMMIT
+Sensor --> COMMIT
+MeasurementType --> COMMIT
+Unit --> COMMIT
+WeatherCondition --> COMMIT
+OccupancyLevel --> COMMIT
+
+%% =============== PIPELINE / PROCESS NODES ===============
+subgraph PIPELINE["PIPELINE (simulation • forecast • RL • ops)"]
+  SimulationModule["Baseline Simulator"]
+  SimulationBaseline["Simulation Baseline"]
+  DataIngest["Data Ingest"]
+  DataStream["Data Stream"]
+  ForecastModel["Forecast Model"]
+  ForecastResiduals["Forecast Residuals"]
+  GroundTruthData["Ground Truth Data"]
+  ForecastDriftLog["Forecast Drift Log"]
+  FeedbackTrigger["Feedback Trigger"]
+  FederatedRetrainer["Federated Retrainer"]
+  RLAgent["RL Agent"]
+  PrioritizedReplay["Prioritized Experience Replay"]
+  MultiAgentTrainer["Multi-Agent Trainer"]
+  ConfigFile["Config File"]
+  ModelUpdates["Model Updates"]
+  FederatedNode["Federated Node"]
+  EdgeLauncher["Edge Node Launcher"]
+  ServeModel["Serve Model API"]
+  DockerCompose["Docker Compose"]
+  ExternalAPI["External API"]
+  AuthModule["Authentication"]
+  EncryptionModule["Encryption"]
+  HashingModule["Hashing"]
+  AccessControl["Access Control"]
+  SecurityGateway["Security Gateway"]
+  DashboardInterpreter["Dashboard Interpreter"]
+  EndUser["End User"]
+  LLMModule["LLM Module"]
+  UI_GAN_Module["UI GAN Generator"]
+  Synthetic_UI["Synthetic UI Visual"]
+  Agentic_UI_Validator["UI Validator"]
+  TestingModule["Testing Module"]
+  GAN_Testing_Module["GAN Testing"]
+  Synthetic_Data["Synthetic Data"]
+  DLP_Classifier["Data Classifier"]
+  AuditLogger["Audit Logger"]
+end
+
+%% Data & model flow (control)
+SimulationModule -- produces --> SimulationBaseline
+SimulationModule -- aligns with --> DataStream
+Sensor -- generates --> DataStream
+DataIngest -- feeds --> DataStream
+DataStream -- aligned to --> TimeInterval
+DataStream -- feeds --> ForecastModel
+SimulationBaseline -- feeds --> ForecastModel
+
+ForecastModel -- produces --> ForecastResiduals
+ForecastResiduals -- compared with --> GroundTruthData
+ForecastResiduals -- triggers --> ForecastDriftLog
+ForecastDriftLog -- triggers --> FeedbackTrigger
+FeedbackTrigger -- calls --> SimulationModule & FederatedRetrainer
+FederatedRetrainer -- updates --> ForecastModel & RLAgent
+
+RLAgent -- uses --> PrioritizedReplay & ModelRegistry & ConfigFile & MultiAgentTrainer
+RLAgent -- generates --> ModelUpdates
+RLAgent -- recommends --> MaintenanceAction["Maintenance Action"]
+RLAgent -- consults --> LLMModule
+RLAgent -- triggers --> AutoCorrection["Auto Correction"]
+RLAgent -- evaluated on --> TimeInterval & WeatherCondition
+RLAgent -- considers --> MeasurementType
+
+ModelUpdates -- aggregates at --> FederatedNode
+FederatedNode -- hosts --> RLAgent
+FederatedNode -- communicates with --> FederatedNode
+RLAgent -- deployed via --> EdgeLauncher
+
+ServeModel -- API gateway for --> RLAgent
+DockerCompose -- orchestrates --> ServeModel
+AuthModule -- secures --> ServeModel & ExternalAPI
+EncryptionModule -- encrypts --> DataStream & ForecastResiduals & ModelUpdates
+HashingModule -- hashes --> ConfigFile & PanelMetadata
+AccessControl -- grants --> ServeModel
+SecurityGateway -- filters --> ExternalAPI
+SecurityGateway -- audits --> DashboardInterpreter
+ExternalAPI -- entry point to --> ServeModel
+DashboardInterpreter -- interprets --> ForecastResiduals & RLAgent
+DashboardInterpreter -- explains --> MaintenanceAction
+DashboardInterpreter -- guides --> EndUser
+LLMModule -- supports --> DashboardInterpreter
+DashboardInterpreter -- visualizes --> UI_GAN_Module
+UI_GAN_Module -- outputs --> Synthetic_UI
+UI_GAN_Module -- supervisedBy --> Agentic_UI_Validator
+Synthetic_UI -- isSynthetic --> True["true"]
+TestingModule -- validates --> ForecastModel & ServeModel & RLAgent
+GAN_Testing_Module -- outputs --> Synthetic_Data
+GAN_Testing_Module -- evaluatedBy --> DLP_Classifier
+GAN_Testing_Module -- supervisedBy --> Agentic_Validator["Validation Agent"]
+Synthetic_Data -- isSynthetic --> True2["true"]
+DLP_Classifier -- monitors --> DataStream
+
+%% =============== PERSISTENCE VIA COMMIT GATE ===============
+%% All runtime artifacts that persist must pass SHACL at COMMIT
+DataStream --> COMMIT
+ForecastModel --> COMMIT
+ForecastResiduals --> COMMIT
+ForecastDriftLog --> COMMIT
+FeedbackTrigger --> COMMIT
+ModelUpdates --> COMMIT
+ConfigFile --> COMMIT
+PanelMetadata --> COMMIT
+MaintenanceAction --> COMMIT
+FederatedNode --> COMMIT
+RLAgent --> COMMIT
+ServeModel --> COMMIT
+
+%% Provenance for persisted writes
+PROV --> ForecastModel
+PROV --> ForecastResiduals
+PROV --> FeedbackTrigger
+PROV --> ModelUpdates
+PROV --> MaintenanceAction
+PROV --> DataStream
+
+%% Audit logging (content-free)
+AuditLogger -- logs --> ModelUpdates & MaintenanceAction
+
+%% =============== LEGEND / CLASSES ===============
+classDef contracts fill:#f7f7ff,stroke:#667,stroke-width:1px;
+classDef store fill:#fff8e6,stroke:#c90,stroke-width:1px;
+classDef domain fill:#eef9ff,stroke:#2b7,stroke-width:1px;
+classDef pipe fill:#f5f5f5,stroke:#888,stroke-width:1px;
+
+class ONT,SHP contracts
+class COMMIT,RDF,PROV store
+class Location,CityBlock,Building,Panel,HVAC,WaterSystem,LightingSystem,Sensor,MeasurementType,Unit,WeatherCondition,OccupancyLevel,TimeInterval,PanelMetadata domain
+class SimulationModule,SimulationBaseline,DataIngest,DataStream,ForecastModel,ForecastResiduals,GroundTruthData,ForecastDriftLog,FeedbackTrigger,FederatedRetrainer,RLAgent,PrioritizedReplay,MultiAgentTrainer,ConfigFile,ModelUpdates,FederatedNode,EdgeLauncher,ServeModel,DockerCompose,ExternalAPI,AuthModule,EncryptionModule,HashingModule,AccessControl,SecurityGateway,DashboardInterpreter,EndUser,LLMModule,UI_GAN_Module,Synthetic_UI,Agentic_UI_Validator,TestingModule,GAN_Testing_Module,Synthetic_Data,DLP_Classifier,AuditLogger pipe
+
+%% Edge semantics:
+%%  - Dashed -.-> : Ontology reference/policy
+%%  - Double ==>  : SHACL validation at commit
+%%  - Solid  -->  : Data/control flow and persisted writes via COMMIT

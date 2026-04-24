@@ -1,0 +1,130 @@
+---
+config:
+  theme: redux
+  look: classic
+  layout: elk
+---
+flowchart TB
+
+%% =========================
+%% LLM SECURE ENCLAVE (truth-aligned)
+%% =========================
+
+%% ===== UI / PERIMETER =====
+subgraph UI["UI·UX (sole access)"]
+  U1["202 • User"]
+  U2["200 • UI Shell"]
+  AUTH["206 • Identity & Token Auth"]
+end
+
+%% ===== FEDERATED INPUTS (governed) =====
+subgraph EXT["Federated Domains (governed inputs)"]
+  F0["208 • Tenants & Systems"]
+  BND["210 • Signed Import Bundles"]
+end
+
+%% ===== ENCLAVE BOUNDARY =====
+subgraph ENC["220 • Secure Enclave Boundary"]
+  %% Boundary controls
+  GW["222 • Gateway"]
+  ATT["224 • Remote Attestation"]
+  SO["226 • Session Orchestrator"]
+  POL["274 • Policy Engine (deny-by-default)"]
+  RED["228 • Secrets Classifier & Redactor"]
+  BUF["230 • Input Buffer (TTL 30s)"]
+  KV["232 • Embeddings & KV (RAM only)"]
+
+  %% Contracts & semantic core
+  O0["262 • QCI Root Ontology (TTL)"]
+  O2["264 • SHACL Validators"]
+  O1["266 • RDF Graph Store"]
+  PC["268 • Prompt Compiler (RDF Templates)"]
+  RETE["270 • Ephemeral Retriever"]
+  EC["272 • Ephemeral Cache"]
+
+  %% LLM runtime
+  LLM["238 • LLM Engine (ontology-grounded)"]
+
+  %% Governed egress (assurance chain)
+  EG["242a • Egress Hub"]
+  ONT["240 • Ontology Gate (whitelist)"]
+  ASSURE["242 • Assurance (leakage windows, sentinel)"]
+  PG["244 • Print Gate (explicit allowlist)"]
+  ALLOW["246 • Allow Rules (stats, narratives, visuals only)"]
+  AGG["248 • Aggregation & Statistics"]
+  VIZ["250 • Visualizer (graphs, tables)"]
+  SIGN["252 • Signed Output Envelope"]
+  EMIT["254 • Emit to UI (role-scoped)"]
+
+  %% Keys & audit
+  KEY["256 • Ephemeral Signing Key (per request)"]
+  AUD["258 • Content-free Audit Record"]
+  CHAIN["260 • Forward-secure Hash Chain"]
+
+  %% Zeroization & no-persist guarantees
+  Z1["234 • Zeroize Buffers on Expiry"]
+  Z2["236 • Zeroize Embeddings & KV"]
+  Z3["132 • No Disk Writes of Prompts/Embeddings/Logits"]
+end
+
+%% ===== PERIMETER FLOW =====
+U1 --> U2 --> AUTH --> GW
+GW --> ATT --> SO
+SO --> POL
+SO --> RED
+RED --> BUF --> KV
+
+%% ===== CONTRACTS & CORE FLOW =====
+%% Contract sources wire into compiler and store
+O0 -.-> PC
+O0 -.-> LLM
+O2 ==> O1
+PC --> O1
+PC --> RETE
+RETE --> EC
+RETE --> LLM
+KV --> LLM
+
+%% ===== HANDLER → GOVERNED EGRESS =====
+LLM --> EG --> ONT --> ASSURE --> PG
+POL --> PG
+PG --> ALLOW --> AGG --> VIZ --> SIGN --> EMIT
+
+%% ===== KEYS, AUDIT, AND CHAIN =====
+ATT --> KEY
+SIGN --> AUD --> CHAIN
+ATT --> AUD
+PG --> AUD
+
+%% ===== ZEROIZATION / NO-PERSIST =====
+BUF --> Z1
+KV  --> Z2
+LLM --> Z3
+
+%% ===== FEDERATED INPUT VALIDATION =====
+F0 --> BND
+BND --> O2 ==> O1
+
+%% ===== LEGEND & CLASSES =====
+%% Edge semantics:
+%%  - Dashed -.-> : Ontology / policy reference
+%%  - Double ==>  : SHACL validation / constraint gate
+%%  - Solid  -->  : Data/control flow
+
+classDef ui fill:#eef9ff,stroke:#2b7,stroke-width:1px;
+classDef ext fill:#eef9ff,stroke:#579,stroke-width:1px;
+classDef enclave fill:#fffcec,stroke:#c90,stroke-width:1px;
+classDef contracts fill:#f7f1ff,stroke:#906,stroke-width:1px;
+classDef egress fill:#fdeaff,stroke:#a0a,stroke-width:1px;
+classDef audit fill:#f3f8ff,stroke:#36c,stroke-width:1px;
+classDef zero fill:#f9f9f9,stroke:#aaa,stroke-dasharray:3 2,stroke-width:1px;
+
+class U1,U2,AUTH ui
+class F0,BND ext
+class GW,ATT,SO,POL,RED,BUF,KV,PC,RETE,EC,LLM enclave
+class O0 contracts
+class O2 contracts
+class O1 enclave
+class EG,ONT,ASSURE,PG,ALLOW,AGG,VIZ,SIGN,EMIT egress
+class KEY,AUD,CHAIN audit
+class Z1,Z2,Z3 zero

@@ -1,0 +1,165 @@
+# ============================================================================
+# BIMv3 – Pre-commit Configuration
+# Enforces formatting, linting, typing, hygiene, and BIMv3 repo-map/diagram checks
+# ============================================================================
+
+repos:
+  # Dependency locking (manual-only; won't run on normal commits)
+  - repo: https://github.com/jazzband/pip-tools
+    rev: 7.5.0
+    hooks:
+      - id: pip-compile
+        name: pip-compile requirements.lock
+        args: [--generate-hashes, --output-file=requirements.lock, requirements.txt]
+        pass_filenames: false
+        stages: [manual]  # run explicitly: pre-commit run pip-compile -a --hook-stage manual
+
+  # Ruff (lint & autofix) — run BEFORE formatters
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.4
+    hooks:
+      - id: ruff
+        name: ruff (lint & fix)
+        args: [--fix]
+        language_version: python3.11
+
+  # Black (formatter)
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 25.1.0
+    hooks:
+      - id: black
+        language_version: python3.11
+
+  # Static typing
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.17.1
+    hooks:
+      - id: mypy
+        language_version: python3.11
+        args: [--ignore-missing-imports]
+        additional_dependencies:
+          - types-requests
+          - types-PyYAML
+
+  # Misc, security, hygiene
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-toml
+        language_version: python3.11
+      - id: end-of-file-fixer
+        language_version: python3.11
+      - id: trailing-whitespace
+        language_version: python3.11
+      - id: check-yaml
+        language_version: python3.11
+      - id: check-json
+        language_version: python3.11
+      - id: detect-private-key
+        language_version: python3.11
+      - id: check-merge-conflict
+        language_version: python3.11
+      - id: check-added-large-files
+        language_version: python3.11
+
+  # Project-specific enforcement and BIMv3 repo tasks
+  - repo: local
+    hooks:
+      # 0) Auto-update BIMv3 repo map CSV (runs every commit)
+      - id: update-repo-map
+        name: Update BIMv3 repo map CSV
+        language: system
+        entry: python scripts/tools/update_repo_map.py --root .
+        pass_filenames: false
+        stages: [pre-commit]
+
+      # 0b) Stage the updated CSV if it changed (no-op if unchanged)
+      - id: stage-repo-map
+        name: Stage BIMv3 repo map CSV
+        language: system
+        entry: bash -lc 'git add BIMv3_DIAGRAMS/BIMv3_Repo_Map__auto-classified_.csv || true'
+        pass_filenames: false
+        stages: [pre-commit]
+
+      # 0c) Optional: parse-check Mermaid diagrams (skips if mmdc not installed)
+      - id: mmd-parse
+        name: Mermaid parse check (diagrams)
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+        entry: >
+          bash -lc '
+          command -v mmdc >/dev/null 2>&1 || exit 0;
+          set -e;
+          files=$(git ls-files "BIMv3_DIAGRAMS/*.mmd" "BIMv3_DIAGRAMS/**/*.mmd" 2>/dev/null || true);
+          [ -z "$files" ] && exit 0;
+          for f in $files; do mmdc -i "$f" -o /dev/null; done
+          '
+
+      # 1) Forbid symbols/emojis in all text files (code, docs, configs)
+      - id: forbid-symbols-and-emojis
+        name: Forbid symbols and emojis in text files
+        language: pygrep
+        types: [text]
+        entry: >
+          (?x)
+          [\u2600-\u26FF]            # Misc symbols
+          |
+          [\u2700-\u27BF]            # Dingbats
+          |
+          \uFE0F                     # Variation selector-16
+          |
+          [\U0001F300-\U0001FAFF]    # Emojis and extended symbols
+        exclude: >
+          (?x)
+          ^\.git/|
+          ^docs/_build/
+
+      # 2) Markdown: disallow headers deeper than level 3
+      - id: md-disallow-deep-headers
+        name: Markdown: disallow headers deeper than level 3
+        language: pygrep
+        types_or: [markdown]
+        entry: '^#{4,}\s'
+
+      # 3) Markdown: require a space after header hash
+      - id: md-require-space-after-hash
+        name: Markdown: require space after header hash
+        language: pygrep
+        types_or: [markdown]
+        entry: '^(#{1,3})(\S)'
+
+      # 4) Markdown: forbid symbols/emojis in headers
+      - id: md-forbid-symbols-in-headers
+        name: Markdown: forbid symbols/emojis in headers
+        language: pygrep
+        types_or: [markdown]
+        entry: >
+          (?x)
+          ^\#{1,3}\s.*(
+            [\u2600-\u26FF]
+            |
+            [\u2700-\u27BF]
+            |
+            \uFE0F
+            |
+            [\U0001F300-\U0001FAFF]
+          )
+
+      # 5) Commit messages: forbid symbols/emojis in the subject/body
+      - id: commit-message-no-symbols
+        name: Commit message: forbid symbols and emojis
+        language: pygrep
+        stages: [commit-msg]
+        entry: >
+          (?x)
+          [\u2600-\u26FF]            # Misc symbols
+          |
+          [\u2700-\u27BF]            # Dingbats
+          |
+          \uFE0F                     # Variation selector-16
+          |
+          [\U0001F300-\U0001FAFF]    # Emojis and extended symbols
+
+# Global exclude (regex)
+exclude: ^(data/|docs/_build/|.*\.gdb/|.*\.h5$|.*\.keras$)
