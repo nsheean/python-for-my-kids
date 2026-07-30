@@ -1,6 +1,0 @@
-# BIMv3 – ML Extras (heavy DL stack; used only in ML worker images)
-torch==2.2.2
-torchvision==0.17.2
-torchaudio==2.2.2
-torchtext==0.17.2
-Pillow
